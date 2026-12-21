@@ -1,12 +1,13 @@
-// keypad-panel.js — LOCK II: a brass keypad wired into the door. The wall
-// unit shows a small display; clicking it steps close for the big panel,
+// keypad-panel.js — LOCK II: a keypad set into the post office safe. The
+// wall unit shows a small display; clicking it steps close for the big panel,
 // where digits beep at rising pitches, a wrong code shakes and buzzes, and
-// the right one — read off the clocks and the painting — glows green.
+// the right one — the stamps on the board, in mailing order — glows green.
 
 import { roundRectPath } from './input.js';
-import { TORN_NOTE_TEXT } from './puzzles.js';
+import { POSTMASTERS_LETTER_TEXT, ROUTE_CARD_TEXT } from './puzzles.js';
 
-export const KEYPAD_DEVICE = { x: 792, y: 252, w: 150, h: 224 };
+// The keypad unit on the safe's face (the safe itself is drawn by room-art).
+export const KEYPAD_DEVICE = { x: 552, y: 416, w: 120, h: 158 };
 export const OVERLAY_KEYS = [];
 {
   const rows = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['C', '0', '⌫']];
@@ -18,55 +19,49 @@ export const OVERLAY_KEYS = [];
 export function drawKeypadDevice(ctx, state, timeMs) {
   const d = KEYPAD_DEVICE;
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  roundRectPath(ctx, d.x + 5, d.y + 8, d.w, d.h, 14); ctx.fill();
+  ctx.fillStyle = 'rgba(10,14,24,0.45)';
+  roundRectPath(ctx, d.x + 4, d.y + 6, d.w, d.h, 12); ctx.fill();
   const body = ctx.createLinearGradient(d.x, d.y, d.x + d.w, d.y + d.h);
-  body.addColorStop(0, '#4a3a20');
-  body.addColorStop(0.5, '#2e2110');
-  body.addColorStop(1, '#1a1207');
+  body.addColorStop(0, '#3a4a68');
+  body.addColorStop(0.5, '#27354f');
+  body.addColorStop(1, '#182338');
   ctx.fillStyle = body;
-  roundRectPath(ctx, d.x, d.y, d.w, d.h, 14); ctx.fill();
+  roundRectPath(ctx, d.x, d.y, d.w, d.h, 12); ctx.fill();
   ctx.strokeStyle = '#c9973f';
   ctx.lineWidth = 2.5;
   ctx.stroke();
-  // conduit dropping from the unit toward the door's base
-  ctx.strokeStyle = '#14100a';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(d.x + 24, d.y + d.h);
-  ctx.quadraticCurveTo(d.x + 20, d.y + d.h + 42, d.x - 30, d.y + d.h + 62);
-  ctx.stroke();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#f3dfae';
-  ctx.font = '700 19px Georgia, serif';
-  ctx.fillText('KEYPAD', d.x + d.w / 2, d.y + 34);
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#f6efdd';
+  ctx.font = '700 16px Georgia, serif';
+  ctx.fillText('KEYPAD', d.x + d.w / 2, d.y + 18);
 
   // display
-  const disp = { x: d.x + 18, y: d.y + 48, w: d.w - 36, h: 42 };
+  const disp = { x: d.x + 12, y: d.y + 30, w: d.w - 24, h: 34 };
   ctx.fillStyle = state.lock2 ? '#12351c' : '#0c1a14';
-  roundRectPath(ctx, disp.x, disp.y, disp.w, disp.h, 7); ctx.fill();
+  roundRectPath(ctx, disp.x, disp.y, disp.w, disp.h, 6); ctx.fill();
   ctx.strokeStyle = state.lock2 ? '#7dd87d' : '#3f6b52';
   ctx.lineWidth = 2; ctx.stroke();
-  ctx.font = '700 28px "Courier New", monospace';
+  ctx.font = '700 22px "Courier New", monospace';
   ctx.fillStyle = state.lock2 ? '#9fe89f' : '#8fe3b0';
-  const shown = state.lock2 ? 'OPEN' : (state.keypadEntry.padEnd(4, '·'));
-  ctx.fillText(shown.split('').join(' '), d.x + d.w / 2, disp.y + 31);
+  const shown = state.lock2 ? 'OPEN' : state.keypadEntry.padEnd(4, '·');
+  ctx.fillText(shown.split('').join(' '), d.x + d.w / 2, disp.y + disp.h / 2 + 1);
 
-  // mini keys
+  // mini keys, cream like typewriter keys
   for (let r = 0; r < 4; r++) {
     for (let c = 0; c < 3; c++) {
-      const kx = d.x + 20 + c * 40, ky = d.y + 106 + r * 27;
-      const kg = ctx.createLinearGradient(kx, ky, kx, ky + 21);
-      kg.addColorStop(0, '#6b5326');
-      kg.addColorStop(1, '#3a2a10');
+      const kx = d.x + 14 + c * 33, ky = d.y + 70 + r * 20;
+      const kg = ctx.createLinearGradient(kx, ky, kx, ky + 17);
+      kg.addColorStop(0, '#fbf4df');
+      kg.addColorStop(1, '#d9c48f');
       ctx.fillStyle = kg;
-      roundRectPath(ctx, kx, ky, 32, 21, 5); ctx.fill();
-      ctx.strokeStyle = 'rgba(240,205,126,0.5)';
+      roundRectPath(ctx, kx, ky, 27, 17, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(34,48,74,0.55)';
       ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = '#f3dfae';
-      ctx.font = '700 12px Georgia, serif';
-      ctx.fillText(['1','2','3','4','5','6','7','8','9','C','0','←'][r * 3 + c], kx + 16, ky + 15);
+      ctx.fillStyle = '#22304a';
+      ctx.font = '700 11px Georgia, serif';
+      ctx.fillText(['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '←'][r * 3 + c], kx + 13.5, ky + 9.5);
     }
   }
   // status lamp
@@ -75,41 +70,39 @@ export function drawKeypadDevice(ctx, state, timeMs) {
   ctx.shadowColor = ctx.fillStyle;
   ctx.shadowBlur = 12;
   ctx.beginPath();
-  ctx.arc(d.x + d.w / 2, d.y + d.h - 14, 6, 0, Math.PI * 2);
+  ctx.arc(d.x + d.w / 2, d.y + d.h - 9, 5, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
 
-// Close-up: big keys, the entry display, and — pinned beside it — the torn
-// note, so clue and lock share one frame.
+// Close-up: big keys, the entry display, and — pinned beside it — the
+// postmaster's letter, so clue and lock share one frame.
 export function drawKeypadOverlay(ctx, state, shakeX, flash, registerHotspot) {
-  ctx.fillStyle = 'rgba(5, 8, 12, 0.78)';
+  ctx.fillStyle = 'rgba(20, 26, 40, 0.8)';
   ctx.fillRect(0, 56, 1280, 582);
   ctx.save();
   ctx.translate(shakeX, 0);
 
-  // torn note, pinned left
-  if (state.hasNote) drawPinnedNote(ctx, 120, 150, -0.04);
+  if (state.hasLetter) drawPinnedLetter(ctx, 104, 132, -0.035, 'letter');
 
-  const panel = { x: 470, y: 96, w: 340, h: 500 };
+  const panel = { x: 470, y: 92, w: 340, h: 508 };
   const grad = ctx.createLinearGradient(panel.x, panel.y, panel.x + panel.w, panel.y + panel.h);
-  grad.addColorStop(0, '#413015');
-  grad.addColorStop(1, '#1a1207');
+  grad.addColorStop(0, '#2c3d5c');
+  grad.addColorStop(1, '#17233a');
   ctx.fillStyle = grad;
   roundRectPath(ctx, panel.x, panel.y, panel.w, panel.h, 18); ctx.fill();
   ctx.strokeStyle = '#c9973f';
   ctx.lineWidth = 3; ctx.stroke();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#f3dfae';
+  ctx.fillStyle = '#f6efdd';
   ctx.font = '700 30px Georgia, serif';
-  ctx.fillText('LOCK II · KEYPAD', 640, 148);
+  ctx.fillText('LOCK II · KEYPAD SAFE', 640, 144);
   ctx.font = 'italic 17px Georgia, serif';
-  ctx.fillStyle = '#cbb27e';
-  ctx.fillText('Four digits. The room already told you.', 640, 178);
+  ctx.fillStyle = '#a9b8cf';
+  ctx.fillText('Four digits. The board already told you.', 640, 174);
 
-  // display
-  const disp = { x: 510, y: 198, w: 260, h: 66 };
+  const disp = { x: 510, y: 194, w: 260, h: 66 };
   ctx.fillStyle = flash === 'good' ? '#14532a' : flash === 'bad' ? '#4a1410' : '#0c1a14';
   roundRectPath(ctx, disp.x, disp.y, disp.w, disp.h, 10); ctx.fill();
   ctx.strokeStyle = flash === 'good' ? '#7dd87d' : flash === 'bad' ? '#e05a4a' : '#3f6b52';
@@ -121,56 +114,92 @@ export function drawKeypadOverlay(ctx, state, shakeX, flash, registerHotspot) {
 
   for (const key of OVERLAY_KEYS) {
     const kg = ctx.createLinearGradient(key.x, key.y, key.x, key.y + key.h);
-    kg.addColorStop(0, '#7a5c28');
-    kg.addColorStop(0.5, '#54401a');
-    kg.addColorStop(1, '#33250d');
+    kg.addColorStop(0, '#fbf4df');
+    kg.addColorStop(0.55, '#efe0b8');
+    kg.addColorStop(1, '#d9c48f');
     ctx.fillStyle = kg;
     roundRectPath(ctx, key.x, key.y, key.w, key.h, 10); ctx.fill();
-    ctx.strokeStyle = 'rgba(240,205,126,0.65)';
+    ctx.strokeStyle = 'rgba(34,48,74,0.6)';
     ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,244,205,0.9)';
+    ctx.fillStyle = '#22304a';
     ctx.font = key.label === '⌫' ? '700 21px Georgia, serif' : '700 30px Georgia, serif';
     ctx.fillText(key.label === '⌫' ? 'DEL' : key.label, key.x + key.w / 2, key.y + 39);
     registerHotspot('key:' + key.label, key.x, key.y, key.w, key.h, 'Press ' + key.label);
   }
 
   ctx.font = 'italic 17px Georgia, serif';
-  ctx.fillStyle = '#a98f5c';
+  ctx.fillStyle = '#8fa2bd';
   ctx.fillText('Type digits, or click. Esc to step back.', 640, 582);
   ctx.restore();
 }
 
-export function drawPinnedNote(ctx, x, y, tilt = 0) {
+// A pinned paper document: the postmaster's letter, or the route card.
+// kind: 'letter' | 'route'. Drawn 280x380 with its top-left at (x, y).
+export function drawPinnedLetter(ctx, x, y, tilt = 0, kind = 'letter') {
+  const lines = kind === 'route' ? ROUTE_CARD_TEXT : POSTMASTERS_LETTER_TEXT;
+  const title = kind === 'route' ? 'ROUTE CARD' : 'POSTMASTER’S LETTER';
   ctx.save();
-  ctx.translate(x + 130, y + 170);
+  ctx.translate(x + 140, y + 190);
   ctx.rotate(tilt);
-  ctx.translate(-130, -170);
-  ctx.fillStyle = 'rgba(0,0,0,0.5)';
-  ctx.fillRect(8, 10, 260, 340);
-  const paper = ctx.createLinearGradient(0, 0, 260, 340);
-  paper.addColorStop(0, '#efe0b8');
-  paper.addColorStop(1, '#d9c48f');
+  ctx.translate(-140, -190);
+  ctx.fillStyle = 'rgba(10,14,24,0.45)';
+  ctx.fillRect(9, 12, 280, 380);
+  const paper = ctx.createLinearGradient(0, 0, 280, 380);
+  paper.addColorStop(0, '#fbf4df');
+  paper.addColorStop(1, '#ead9ae');
   ctx.fillStyle = paper;
   ctx.beginPath();
-  ctx.moveTo(0, 6); ctx.lineTo(238, 0); ctx.lineTo(260, 30);
-  ctx.lineTo(252, 340); ctx.lineTo(120, 328); ctx.lineTo(4, 338);
+  ctx.moveTo(0, 8); ctx.lineTo(256, 0); ctx.lineTo(280, 34);
+  ctx.lineTo(272, 380); ctx.lineTo(130, 368); ctx.lineTo(4, 378);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#b39a68';
   ctx.lineWidth = 2; ctx.stroke();
+  // airmail edge along the top of the sheet
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(4, 4, 272, 13);
+  ctx.clip();
+  for (let sx = -16; sx < 300; sx += 34) {
+    ctx.fillStyle = '#b3392e';
+    ctx.beginPath();
+    ctx.moveTo(sx, 17); ctx.lineTo(sx + 13, 4); ctx.lineTo(sx + 24, 4); ctx.lineTo(sx + 11, 17);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#274b7a';
+    ctx.beginPath();
+    ctx.moveTo(sx + 17, 17); ctx.lineTo(sx + 30, 4); ctx.lineTo(sx + 41, 4); ctx.lineTo(sx + 28, 17);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
   // pin
-  ctx.fillStyle = '#8c2f1d';
-  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.fillStyle = '#b3392e';
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
   ctx.shadowBlur = 6;
-  ctx.beginPath(); ctx.arc(130, 22, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(140, 30, 11, 0, Math.PI * 2); ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
-  ctx.beginPath(); ctx.arc(126, 18, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.beginPath(); ctx.arc(136, 26, 4, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = '#4a3418';
+  ctx.fillStyle = '#22304a';
   ctx.textAlign = 'left';
-  ctx.font = '700 21px Georgia, serif';
-  ctx.fillText('TORN NOTE', 28, 66);
-  ctx.font = 'italic 18px Georgia, serif';
-  TORN_NOTE_TEXT.forEach((line, i) => ctx.fillText(line, 24, 104 + i * 30));
+  ctx.font = '700 19px Georgia, serif';
+  ctx.fillText(title, 26, 78);
+  ctx.strokeStyle = 'rgba(179,57,46,0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(26, 90); ctx.lineTo(254, 90); ctx.stroke();
+  ctx.fillStyle = '#3a2c18';
+  ctx.font = 'italic 19px Georgia, serif';
+  lines.forEach((line, i) => ctx.fillText(line, 26, 122 + i * 27));
+  // red DELIVERED-style stamp in the corner, half faded
+  ctx.save();
+  ctx.translate(212, 352);
+  ctx.rotate(-0.22);
+  ctx.strokeStyle = 'rgba(179,57,46,0.75)';
+  ctx.lineWidth = 2.4;
+  roundRectPath(ctx, -52, -16, 104, 32, 4); ctx.stroke();
+  ctx.fillStyle = 'rgba(179,57,46,0.8)';
+  ctx.font = '700 16px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(kind === 'route' ? 'FINAL ROUTE' : 'DEAD LETTER', 0, 6);
+  ctx.restore();
   ctx.restore();
 }

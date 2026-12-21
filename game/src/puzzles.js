@@ -2,21 +2,37 @@
 // every rule the room enforces lives here so it can be unit-tested in Node.
 //
 // The chain, in order:
-//   screwdriver (desk) -> vent -> brass key -> drawer (LOCK I)
-//   drawer -> torn note + oil can; note + three stopped clocks + the painting
-//   of nine bells -> keypad code (LOCK II) -> winding crank
-//   oil can frees the rusted dials, crank turns them; the stained glass gives
-//   the symbol order sun / moon / wave (LOCK III) -> the door.
+//   letter opener (desk) -> sealed parcel -> brass key -> parcel locker (LOCK I)
+//   locker -> postmaster's letter + machine oil; the letter + four undeliverable
+//   envelopes on the board (stamps, in the order they were posted) -> keypad
+//   code (LOCK II) -> winding crank + route card
+//   oil frees the seized sorting drums, crank turns them; the route card gives
+//   the symbol order letter / parcel / postcard (LOCK III) -> the red door.
 
-export const KEYPAD_CODE = '9379'; // clocks stopped at 9, 3, 7 — the ninth bell tolls last
-export const CLOCK_HOURS = [9, 3, 7];
-export const BELL_COUNT = 9;
+// The four undeliverable envelopes pinned to the board, left to right, top row
+// first. Each carries one big stamp and one postmark month. The safe code is
+// the stamps read in mailing order — January first — not left to right.
+export const BOARD_ENVELOPES = [
+  { stamp: '9', month: 'MAR', monthIndex: 3, addressee: 'TO: M. HOLLOWAY' },
+  { stamp: '4', month: 'JAN', monthIndex: 1, addressee: 'TO: THE NIGHT CLERK' },
+  { stamp: '7', month: 'APR', monthIndex: 4, addressee: 'TO: A. FENN' },
+  { stamp: '2', month: 'FEB', monthIndex: 2, addressee: 'TO: YOU' },
+];
 
-// Eight symbols around each dial, one every 45 degrees, starting at the top
-// and going clockwise. A dial's state is its rotation step (0..7); the symbol
-// pointing at the brass marker on top is DIAL_SYMBOLS[step].
-export const DIAL_SYMBOLS = ['sun', 'star', 'moon', 'wave', 'bell', 'key', 'gear', 'drop'];
-export const DIAL_SOLUTION = ['sun', 'moon', 'wave']; // read off the stained glass, left to right
+export function deriveKeypadCode(envelopes = BOARD_ENVELOPES) {
+  return [...envelopes]
+    .sort((a, b) => a.monthIndex - b.monthIndex)
+    .map((e) => e.stamp)
+    .join('');
+}
+
+export const KEYPAD_CODE = deriveKeypadCode(); // 4 (JAN) · 2 (FEB) · 9 (MAR) · 7 (APR)
+
+// Eight symbols around each sorting drum, one every 45 degrees, starting at
+// the top and going clockwise. A drum's state is its rotation step (0..7);
+// the symbol at the red marker on top is DIAL_SYMBOLS[step].
+export const DIAL_SYMBOLS = ['letter', 'parcel', 'postcard', 'stamp', 'postbox', 'key', 'plane', 'ship'];
+export const DIAL_SOLUTION = ['letter', 'parcel', 'postcard']; // the route card, in delivery order
 export const DIAL_STEP_DEGREES = 45;
 
 export function dialSymbolAt(step) {
@@ -35,29 +51,44 @@ export function solveKeypadCode(entered) {
   return entered === KEYPAD_CODE;
 }
 
-// The note the drawer hides. It must agree with the clocks on the wall and
-// with the nine bells in the painting — the code is hidden in plain sight.
-export const TORN_NOTE_TEXT = [
-  '“The water came at dusk.',
-  'Three clocks stopped — nine,',
-  'three, seven — and would not',
-  'start again. When the ninth',
-  'bell tolls, the vault listens.',
-  'Oil the dials. Trust the glass.”',
-  '— E. Vane, clockmaker',
+// The letter the parcel locker hides. It must agree with the board: stamps in
+// mailing order spell the code. Hidden in plain sight, once you can read it.
+export const POSTMASTERS_LETTER_TEXT = [
+  '“Night clerk —',
+  'the safe code is the',
+  'stamps on the board,',
+  'in the order they were',
+  'posted. Months don’t lie.',
+  'People do. Oil the',
+  'sorting drums before',
+  'you force them.”',
+  '— M., Postmaster',
+];
+
+// The route card the keypad safe gives up with the crank. It names the drum
+// order as a delivery route, so the final lock rewards reading, not trying.
+export const ROUTE_CARD_TEXT = [
+  'ROUTE CARD — FINAL DELIVERY',
+  'First the LETTER,',
+  'then the PARCEL,',
+  'last the POSTCARD.',
+  'Turn each drum to the',
+  'red marker, and deliver',
+  'yourself. Mind the stamp.',
+  '— M., Postmaster',
 ];
 
 // One line of guidance per stage, used by the hint system only after a stall.
 export const STAGE_HINTS = [
-  'Something on the desk is not nailed down.',
-  'Four screws hold that vent shut. You have the tool.',
-  'Take what the vent was hiding.',
-  'A brass key wants a brass lock — try the desk drawer.',
-  'Read the note. Then look at the clocks, and count the bells.',
-  'Nine, three, seven… and the ninth bell tolls last.',
-  'The dials are rusted solid. The oil can came from the drawer.',
-  'Fit the winding crank, then read the stained glass left to right.',
-  'Sun, moon, wave. Turn each dial until its symbol meets the marker.',
+  'Something on the sorting desk is sharp enough to open a parcel.',
+  'That sealed parcel on the desk. Slit the twine.',
+  'Take what the parcel was hiding.',
+  'A brass key wants a brass keyhole — the parcel locker, LOCK I.',
+  'Read the postmaster’s letter. Then study the board of undeliverables.',
+  'Stamps, in the order they were posted. January first.',
+  'The sorting drums are seized solid. The machine oil came from the locker.',
+  'Fit the crank from the safe, then read the route card.',
+  'Letter, parcel, postcard. Turn each drum until its symbol meets the marker.',
 ];
 
 export function stageOf(state) {
@@ -66,29 +97,30 @@ export function stageOf(state) {
   if (state.crankFitted) return 8;
   if (state.dialsOiled) return 7;
   if (state.lock2) return 6;
-  if (state.hasNote) return 5;
+  if (state.hasLetter) return 5;
   if (state.lock1) return 4;
   if (state.hasBrassKey) return 3;
-  if (state.ventOpen) return 2;
-  if (state.hasScrewdriver) return 1;
+  if (state.parcelOpen) return 2;
+  if (state.hasOpener) return 1;
   return 0;
 }
 
 export function freshState() {
   return {
-    hasScrewdriver: false,
-    ventOpen: false,
+    hasOpener: false,
+    parcelOpen: false,
     hasBrassKey: false,
     lock1: false,
-    hasNote: false,
-    hasOilCan: false,
+    hasLetter: false,
+    hasOil: false,
     lock2: false,
     hasCrank: false,
+    hasRouteCard: false,
     dialsOiled: false,
     crankFitted: false,
     lock3: false,
     escaped: false,
-    dialSteps: [5, 2, 6], // key / moon / gear — none of them right yet
+    dialSteps: [3, 5, 7], // stamp / key / ship — none of them right yet
     keypadEntry: '',
     inventory: [], // item ids in pickup order
     selectedItem: null,
@@ -102,9 +134,10 @@ export function freshState() {
 }
 
 export const ITEM_NAMES = {
-  screwdriver: 'Screwdriver',
+  'letter-opener': 'Letter Opener',
   'brass-key': 'Brass Key',
-  'torn-note': 'Torn Note',
-  'oil-can': 'Oil Can',
+  'postmasters-letter': 'Postmaster’s Letter',
+  'machine-oil': 'Machine Oil',
   crank: 'Winding Crank',
+  'route-card': 'Route Card',
 };

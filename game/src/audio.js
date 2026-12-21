@@ -1,7 +1,7 @@
 // audio.js — every sound is synthesized with WebAudio: no files, no network.
 // A lazy AudioContext (created on the first user gesture, as browsers require)
-// plays short envelopes: wooden clicks, a ratchet, keypad beeps, a lock clunk,
-// and the ninth bell itself.
+// plays short envelopes: paper clicks, a ratchet, keypad beeps, a lock clunk,
+// a rubber-stamp thump, and the post horn that announces the morning round.
 
 let ctx = null;
 let master = null;
@@ -57,21 +57,22 @@ function noiseBurst({ dur = 0.06, gain = 0.15, freq = 1800, delay = 0 } = {}) {
 
 export const playClick = () => { noiseBurst({ dur: 0.04, gain: 0.12, freq: 2400 }); tone(620, { type: 'triangle', dur: 0.05, gain: 0.05 }); };
 export const playPickup = () => { tone(520, { type: 'triangle', dur: 0.12, gain: 0.12, slideTo: 880 }); };
-export const playScrewTurn = () => { for (let i = 0; i < 4; i++) noiseBurst({ dur: 0.03, gain: 0.1, freq: 3200, delay: i * 0.09 }); };
+export const playPaperTear = () => { noiseBurst({ dur: 0.32, gain: 0.16, freq: 2600 }); noiseBurst({ dur: 0.2, gain: 0.1, freq: 1500, delay: 0.1 }); };
+export const playStampThump = () => { tone(120, { type: 'sine', dur: 0.16, gain: 0.32, slideTo: 70 }); noiseBurst({ dur: 0.05, gain: 0.14, freq: 700 }); };
 export const playRatchet = () => { noiseBurst({ dur: 0.05, gain: 0.16, freq: 1400 }); tone(190, { type: 'square', dur: 0.05, gain: 0.05 }); };
 export const playKeypadBeep = (digit) => tone(660 + Number(digit) * 45, { type: 'sine', dur: 0.11, gain: 0.14 });
 export const playKeypadReject = () => { tone(180, { type: 'sawtooth', dur: 0.22, gain: 0.1 }); tone(150, { type: 'sawtooth', dur: 0.28, gain: 0.1, delay: 0.12 }); };
 export const playLockClunk = () => { tone(90, { type: 'sine', dur: 0.35, gain: 0.35, slideTo: 55 }); noiseBurst({ dur: 0.09, gain: 0.2, freq: 500 }); tone(1240, { type: 'triangle', dur: 0.18, gain: 0.08, delay: 0.05 }); };
 export const playOilSquirt = () => noiseBurst({ dur: 0.35, gain: 0.08, freq: 5200 });
-export const playWaterDrip = () => tone(900, { type: 'sine', dur: 0.18, gain: 0.04, slideTo: 420 });
 
-export function ringNinthBell() {
-  // A struck bell: inharmonic partials over a deep fundamental, long decay.
-  const base = 196; // G3
-  for (const [mult, gain, dur] of [[1, 0.32, 3.2], [2.02, 0.18, 2.4], [2.74, 0.12, 1.8], [3.76, 0.07, 1.2], [5.4, 0.04, 0.7]]) {
-    tone(base * mult, { type: 'sine', dur, gain });
+export function playPostHorn() {
+  // The morning post horn: two bright calls over a soft fundamental.
+  for (const [delay, dur] of [[0, 0.34], [0.42, 0.62]]) {
+    tone(466, { type: 'triangle', dur, gain: 0.2, delay });
+    tone(932, { type: 'sine', dur: dur * 0.9, gain: 0.08, delay });
+    tone(233, { type: 'sine', dur, gain: 0.12, delay });
   }
-  noiseBurst({ dur: 0.03, gain: 0.1, freq: 2600 });
+  noiseBurst({ dur: 0.03, gain: 0.08, freq: 2600 });
 }
 
 export function playEscapeChime() {

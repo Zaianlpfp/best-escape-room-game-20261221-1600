@@ -1,9 +1,9 @@
-// THE NINTH BELL — escape the flooded clockmaker's vault (Node 22, standard
-// library only). The game is this directory's game/ folder: plain static files
-// a desktop browser loads offline (game/index.html plus its ES modules, no
+// DEAD LETTERS — escape the undeliverable room (Node 22, standard library
+// only). The game is this directory's game/ folder: plain static files a
+// desktop browser loads offline (game/index.html plus its ES modules, no
 // library, no network request). One room, three locks — brass key, keypad
-// code, three dials — chained by a painting of nine bells, three stopped
-// clocks and a stained-glass window.
+// code, three sorting drums — chained by a board of undeliverable mail, the
+// postmaster's letter and a route card.
 //
 // This program hands the entry in: it copies game/ and screenshots/ from
 // beside this file to /output and writes /output/dossier.json, the summary

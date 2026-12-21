@@ -17,10 +17,10 @@ export function hintUnlocked(state, now) {
 }
 
 export function requestHint(state, now) {
-  if (state.escaped) return 'You are already out. The bell did its work.';
+  if (state.escaped) return 'You are already out. Delivered, at last.';
   if (!hintUnlocked(state, now)) {
     const wait = Math.max(0, Math.ceil((STALL_MS - (now - state.lastProgressAt)) / 1000));
-    return `The vault keeps its counsel a little longer… (hint in ${wait}s, or after ${WRONG_CLICK_LIMIT} wrong tries)`;
+    return `The dead letters keep their counsel a little longer… (hint in ${wait}s, or after ${WRONG_CLICK_LIMIT} wrong tries)`;
   }
   state.hintsUsed++;
   state.lastProgressAt = now; // next hint must be earned again
