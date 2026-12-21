@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ninth Bell — Escape the Flooded Clockmaker's Vault</title>
+<meta name="description" content="A one-room escape game: three locks — brass key, keypad code, three dials — chained by one painting of nine bells.">
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #0a0f14;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  canvas {
+    width: 1280px;
+    height: 720px;
+    display: block;
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720" aria-label="The Ninth Bell escape room game"></canvas>
+<script>
+  // Fit the 1280x720 stage into the window, keeping its exact 16:9 ratio.
+  function fitStage() {
+    const c = document.getElementById('game');
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    c.style.width = (1280 * scale) + 'px';
+    c.style.height = (720 * scale) + 'px';
+  }
+  addEventListener('resize', fitStage);
+  fitStage();
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
