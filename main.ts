@@ -1,9 +1,12 @@
-// DEAD LETTERS — escape the undeliverable room (Node 22, standard library
-// only). The game is this directory's game/ folder: plain static files a
-// desktop browser loads offline (game/index.html plus its ES modules, no
-// library, no network request). One room, three locks — brass key, keypad
-// code, three sorting drums — chained by a board of undeliverable mail, the
-// postmaster's letter and a route card.
+// RED LIGHT — escape the last darkroom (Node 22, standard library only).
+// The game is this directory's game/ folder: plain static files a desktop
+// browser loads offline (game/index.html plus its ES modules, no library,
+// no network request). One room, three locks, ten items, six plain-sight
+// clues, a develop-the-print finale and two endings (find the 3 silver
+// moths). Chain: tongs -> film canister -> cabinet key (LOCK I) ->
+// photographer's note + hanging prints, exposure seconds in frame order
+// (LOCK II keypad) -> glass negative exposed, developed, fixed -> the
+// print shows moon/moth/eye for the aperture dials (LOCK III).
 //
 // This program hands the entry in: it copies game/ and screenshots/ from
 // beside this file to /output and writes /output/dossier.json, the summary
