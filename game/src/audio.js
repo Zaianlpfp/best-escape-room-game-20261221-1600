@@ -1,7 +1,7 @@
 // audio.js — every sound is synthesized with WebAudio: no files, no network.
 // A lazy AudioContext (created on the first user gesture, as browsers require)
-// plays short envelopes: bench clicks, a ratchet, keypad beeps, a lock clunk,
-// liquid pouring, an enlarger shutter, and the chime of morning outside.
+// plays short envelopes: leaf clicks, shears snipping a vine, water pouring,
+// a flytrap snap, keypad beeps, a lock clunk, and dawn birds outside the glass.
 
 let ctx = null;
 let master = null;
@@ -55,20 +55,21 @@ function noiseBurst({ dur = 0.06, gain = 0.15, freq = 1800, delay = 0 } = {}) {
   src.start(t0);
 }
 
-export const playClick = () => { noiseBurst({ dur: 0.04, gain: 0.12, freq: 2400 }); tone(620, { type: 'triangle', dur: 0.05, gain: 0.05 }); };
-export const playPickup = () => { tone(520, { type: 'triangle', dur: 0.12, gain: 0.12, slideTo: 880 }); };
-export const playPryLid = () => { noiseBurst({ dur: 0.32, gain: 0.16, freq: 2600 }); noiseBurst({ dur: 0.2, gain: 0.1, freq: 1500, delay: 0.1 }); };
-export const playDoorThump = () => { tone(120, { type: 'sine', dur: 0.16, gain: 0.32, slideTo: 70 }); noiseBurst({ dur: 0.05, gain: 0.14, freq: 700 }); };
-export const playRatchet = () => { noiseBurst({ dur: 0.05, gain: 0.16, freq: 1400 }); tone(190, { type: 'square', dur: 0.05, gain: 0.05 }); };
+export const playClick = () => { noiseBurst({ dur: 0.04, gain: 0.12, freq: 2600 }); tone(740, { type: 'triangle', dur: 0.05, gain: 0.05 }); };
+export const playPickup = () => { tone(587, { type: 'triangle', dur: 0.12, gain: 0.12, slideTo: 988 }); };
+export const playSnip = () => { noiseBurst({ dur: 0.07, gain: 0.18, freq: 3400 }); noiseBurst({ dur: 0.09, gain: 0.14, freq: 2400, delay: 0.11 }); tone(1180, { type: 'square', dur: 0.04, gain: 0.04 }); };
+export const playDoorThump = () => { tone(110, { type: 'sine', dur: 0.16, gain: 0.32, slideTo: 66 }); noiseBurst({ dur: 0.05, gain: 0.14, freq: 700 }); };
+export const playRatchet = () => { noiseBurst({ dur: 0.05, gain: 0.16, freq: 1500 }); tone(210, { type: 'square', dur: 0.05, gain: 0.05 }); };
 export const playKeypadBeep = (digit) => tone(660 + Number(digit) * 45, { type: 'sine', dur: 0.11, gain: 0.14 });
 export const playKeypadReject = () => { tone(180, { type: 'sawtooth', dur: 0.22, gain: 0.1 }); tone(150, { type: 'sawtooth', dur: 0.28, gain: 0.1, delay: 0.12 }); };
-export const playLockClunk = () => { tone(90, { type: 'sine', dur: 0.35, gain: 0.35, slideTo: 55 }); noiseBurst({ dur: 0.09, gain: 0.2, freq: 500 }); tone(1240, { type: 'triangle', dur: 0.18, gain: 0.08, delay: 0.05 }); };
-export const playPour = () => { noiseBurst({ dur: 0.55, gain: 0.09, freq: 900 }); tone(340, { type: 'sine', dur: 0.4, gain: 0.05, slideTo: 210 }); };
-export const playShutter = () => { noiseBurst({ dur: 0.05, gain: 0.2, freq: 3200 }); noiseBurst({ dur: 0.07, gain: 0.16, freq: 2100, delay: 0.14 }); tone(880, { type: 'sine', dur: 0.25, gain: 0.05, delay: 0.02 }); };
-export const playMoth = () => { tone(1320, { type: 'sine', dur: 0.3, gain: 0.07, slideTo: 1760 }); tone(1980, { type: 'sine', dur: 0.35, gain: 0.05, delay: 0.12 }); };
+export const playLockClunk = () => { tone(90, { type: 'sine', dur: 0.35, gain: 0.35, slideTo: 55 }); noiseBurst({ dur: 0.09, gain: 0.2, freq: 500 }); tone(1318, { type: 'triangle', dur: 0.18, gain: 0.08, delay: 0.05 }); };
+export const playPour = () => { noiseBurst({ dur: 0.55, gain: 0.09, freq: 1100 }); tone(392, { type: 'sine', dur: 0.4, gain: 0.05, slideTo: 262 }); };
+export const playBloom = () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, { type: 'sine', dur: 0.45, gain: 0.1, delay: i * 0.13 })); noiseBurst({ dur: 0.4, gain: 0.05, freq: 3000 }); };
+export const playSnap = () => { noiseBurst({ dur: 0.05, gain: 0.22, freq: 900 }); tone(160, { type: 'square', dur: 0.07, gain: 0.1, slideTo: 90 }); };
+export const playBee = () => { tone(1568, { type: 'sine', dur: 0.3, gain: 0.07, slideTo: 2093 }); tone(2349, { type: 'sine', dur: 0.35, gain: 0.05, delay: 0.12 }); };
 
 export function playMorning() {
-  // Morning outside the door: two soft bird-like calls over a warm fundamental.
+  // Dawn outside the glass: two soft bird-like calls over a warm fundamental.
   for (const [delay, f] of [[0, 1568], [0.28, 2093], [0.52, 1568]]) {
     tone(f, { type: 'sine', dur: 0.22, gain: 0.09, delay, slideTo: f * 1.18 });
   }
